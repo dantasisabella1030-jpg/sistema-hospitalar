@@ -1,0 +1,291 @@
+```html
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Triagem</title>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f4f8;
+            color: #2c3e50;
+            margin: 0;
+            padding: 20px 0;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1000px;
+            margin: 20px auto;
+            padding: 28px;
+            background: white;
+            border-radius: 12px;
+            border-top: 5px solid #3498db;
+            box-shadow: 0 5px 20px rgba(0,0,0,.1);
+        }
+
+        h2, h3 { color: #234766; }
+
+        h2 { margin-bottom: 22px; }
+
+        input, select, textarea, button {
+            padding: 12px;
+            margin-top: 10px;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            border: 1px solid #ccd6e0;
+            background: #f9fbfd;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52,152,219,.12);
+        }
+
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        button {
+            background: #3498db;
+            color: white;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover { background: #2980b9; }
+
+        .btn-abrir-tv {
+            width: auto;
+            margin: 0;
+            background: #1769aa;
+            white-space: nowrap;
+        }
+
+        .btn-abrir-tv:hover { background: #12558a; }
+
+        .pacientes-fila {
+            margin: 20px 0;
+            padding: 18px;
+            border: 1px solid #dfe6ed;
+            border-radius: 10px;
+            background: #f9fbfd;
+        }
+
+        .pacientes-fila h3 { margin-top: 0; }
+
+        .pacientes-fila h3 span {
+            display: block;
+            margin-top: 8px;
+            color: #667788;
+            font-size: 13px;
+            font-weight: normal;
+        }
+
+        #fila-pacientes {
+            margin-top: 12px;
+            overflow-wrap: anywhere;
+        }
+
+        #fila-pacientes .card {
+            padding: 14px;
+            margin: 10px 0;
+            background: white;
+            border: 1px solid #dfe6ed;
+            border-left: 4px solid #3498db;
+            border-radius: 8px;
+        }
+
+        #fila-pacientes button {
+            width: auto;
+            padding: 8px 12px;
+            font-size: 13px;
+        }
+
+        #resultado {
+            margin-top: 18px;
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+
+        #resultado:empty { display: none; }
+
+        .verde {
+            background: #2ecc71;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 6px;
+        }
+
+        .amarelo {
+            background: #f1c40f;
+            color: #493b00;
+            padding: 8px 12px;
+            border-radius: 6px;
+        }
+
+        .vermelho {
+            background: #e74c3c;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 6px;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                width: 94%;
+                padding: 18px;
+            }
+
+            .btn-abrir-tv {
+                white-space: normal;
+                font-size: 13px;
+                padding: 9px;
+            }
+
+            .cabecalho-triagem {
+                align-items: flex-start !important;
+                gap: 12px;
+            }
+
+            .cabecalho-triagem h2 { font-size: 19px; }
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+    <h2>🏥 Triagem Hospitalar</h2>
+
+    <input id="nome" placeholder="Nome">
+
+    <div class="cabecalho-triagem" style="display:flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h2 style="margin:0;">Triagem Hospitalar</h2>
+        <button class="btn-abrir-tv"
+            onclick="window.open('tv.html', '_blank')">
+            Abrir Tela da TV
+        </button>
+    </div>
+
+    <div class="pacientes-fila">
+        <h3>
+            Pacientes Cadastrados no Atendimento
+            <span>Clique em "Chamar na TV" para chamar guichê</span>
+        </h3>
+
+        <div id="fila-pacientes">
+            <p style="color: #888; text-align: center;">Carregando...</p>
+        </div>
+
+        <button onclick="carregarPacientes()"
+            style="margin-top: 8px; background: #6c757d; color: white; border: none; padding:6px 12px; border-radius: 4px; cursor: pointer; font-size: 13px;">
+            Atualizar fila
+        </button>
+    </div>
+
+    <select id="sintoma">
+        <option value="">Selecione</option>
+        <option value="dor_leve">Dor leve</option>
+        <option value="resfriado">Resfriado</option>
+        <option value="coriza">Coriza</option>
+        <option value="tosse">Tosse</option>
+        <option value="febre">Febre</option>
+        <option value="vomito">Vômito</option>
+        <option value="diarreia">Diarreia</option>
+        <option value="falta_ar_moderada">Falta de ar moderada</option>
+        <option value="falta_ar_grave">Falta de ar grave</option>
+        <option value="infarto">Suspeita de infarto</option>
+        <option value="avc">Suspeita de AVC</option>
+        <option value="convulsao">Convulsão</option>
+        <option value="hemorragia">Hemorragia</option>
+    </select>
+
+    <input id="temp" type="number" placeholder="Temperatura">
+    <input id="alergia" placeholder="Alergias">
+    <textarea id="observacao" placeholder="Observações"></textarea>
+
+    <div id="resultado"></div>
+
+    <button onclick="salvar()">Salvar Triagem</button>
+</div>
+
+<script>
+function classificarRisco(sintoma, temperatura) {
+    const vermelhos = [
+        "infarto",
+        "avc",
+        "convulsao",
+        "hemorragia",
+        "falta_ar_grave"
+    ];
+
+    const amarelos = [
+        "febre",
+        "vomito",
+        "diarreia",
+        "falta_ar_moderada"
+    ];
+
+    if (temperatura >= 39) {
+        return "vermelho";
+    }
+
+    if (vermelhos.includes(sintoma)) {
+        return "vermelho";
+    }
+
+    if (amarelos.includes(sintoma)) {
+        return "amarelo";
+    }
+
+    return "verde";
+}
+
+function salvar() {
+    const nome = document.getElementById("nome").value;
+    const sintoma = document.getElementById("sintoma").value;
+    const temperatura = Number(document.getElementById("temp").value);
+    const alergia = document.getElementById("alergia").value;
+    const observacao = document.getElementById("observacao").value;
+    const risco = classificarRisco(sintoma, temperatura);
+
+    fetch("http://localhost:3000/triagem", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            nome,
+            sintoma,
+            temperatura,
+            alergia,
+            observacao,
+            risco
+        })
+    })
+    .then(r => r.json())
+    .then(data => {
+        const resultado = document.getElementById("resultado");
+
+        resultado.className = risco;
+        resultado.innerHTML = "Classificação: " + risco.toUpperCase();
+
+        alert("Triagem salva");
+    });
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,112 @@
+```html
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lumena Hospital</title>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #eaf4fc, #d5e8f7);
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 410px;
+            background: white;
+            padding: 32px;
+            border-radius: 16px;
+            border-top: 5px solid #3498db;
+            box-shadow: 0 8px 28px rgba(35,71,102,.12);
+        }
+
+        h2 {
+            text-align: center;
+            color: #234766;
+            margin: 0 0 25px;
+            font-size: 26px;
+        }
+
+        input, button {
+            display: block;
+            width: 100%;
+            padding: 13px;
+            margin-top: 14px;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        input {
+            border: 1px solid #ccd6e0;
+            background: #f9fbfd;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52,152,219,.12);
+        }
+
+        button {
+            background: #3498db;
+            color: white;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background .2s;
+        }
+
+        button:hover { background: #2980b9; }
+
+        @media (max-width: 480px) {
+            .container { padding: 24px; }
+            h2 { font-size: 23px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>🏥 Lumena Hospital</h2>
+        <input id="usuario" placeholder="Usuário">
+        <input id="senha" type="password" placeholder="Senha">
+        <button onclick="login()">Entrar</button>
+    </div>
+
+    <script>
+        function login() {
+            fetch("http://localhost:3000/login", {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({
+                    usuario: usuario.value,
+                    senha: senha.value
+                })
+            })
+            .then(r => r.json())
+            .then(data => {
+                if(data.tipo === "triagem") location.href = "triagem.html";
+                if(data.tipo === "medico") location.href = "medico.html";
+                if(data.tipo === "atendimento") location.href = "atendimento.html";
+            });
+        }
+
+        // Atalho secreto: Ctrl + alt + A redireciona para admin.html
+        window.addEventListener("keydown", function(e) {
+            if (e.ctrlKey && e.altKey && (e.key === "a" || e.key ==="A")) {
+                e.preventDefault();
+                window.location.href = "admin.html"
+            }
+        })
+    </script>
+</body>
+</html>

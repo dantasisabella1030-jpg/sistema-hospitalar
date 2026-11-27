@@ -1,0 +1,243 @@
+
+/* ===== SENTINELA - CSS GLOBAL ===== */
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Arial, Helvetica, sans-serif;
+  background: #f0f4f8;
+  color: #2c3e50;
+  margin: 0;
+  min-height: 100vh;
+  padding: 20px 0;
+}
+
+/* ===== CONTAINER PRINCIPAL ===== */
+
+.container {
+  width: 90%;
+  max-width: 900px;
+  margin: 20px auto;
+  background: #ffffff;
+  padding: 28px;
+  border-radius: 12px;
+  border-top: 4px solid #3498db;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+}
+
+/* ===== TÍTULOS ===== */
+
+h2 {
+  color: #234766;
+  text-align: center;
+  font-size: 27px;
+  margin: 0 0 25px;
+}
+
+h3 {
+  color: #2c5d80;
+  font-size: 21px;
+  margin-bottom: 15px;
+}
+
+p {
+  line-height: 1.6;
+}
+
+/* ===== CAMPOS ===== */
+
+input,
+select,
+textarea,
+button {
+  width: 100%;
+  padding: 12px;
+  margin-top: 10px;
+  margin-bottom: 8px;
+  border-radius: 8px;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 15px;
+}
+
+input,
+select,
+textarea {
+  border: 1px solid #d5dde5;
+  background: #f9fbfd;
+  color: #2c3e50;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: #3498db;
+  box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.12);
+}
+
+input[readonly] {
+  background: #edf2f7;
+  color: #667788;
+}
+
+input[type="file"] {
+  padding: 10px;
+  cursor: pointer;
+}
+
+textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+
+/* ===== BOTÕES ===== */
+
+button {
+  background: #3498db;
+  color: white;
+  border: none;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
+}
+
+button:hover {
+  background: #2980b9;
+  transform: translateY(-1px);
+}
+
+button:active {
+  transform: scale(0.99);
+}
+
+/* ===== CARTÕES ===== */
+
+.card {
+  border: 1px solid #dfe6ed;
+  border-left: 4px solid #3498db;
+  padding: 18px;
+  margin: 15px 0;
+  border-radius: 10px;
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  overflow-wrap: anywhere;
+  transition: box-shadow 0.2s;
+}
+
+.card:hover {
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.08);
+}
+
+.card h3 {
+  margin-top: 0;
+}
+
+.card p {
+  color: #526477;
+  font-size: 14px;
+}
+
+.card button {
+  margin-top: 12px;
+}
+
+/* ===== INDICADORES DE RISCO ===== */
+
+.verde {
+  display: inline-block;
+  background: #2ecc71;
+  color: #ffffff;
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.amarelo {
+  display: inline-block;
+  background: #f1c40f;
+  color: #4d3d00;
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.vermelho {
+  display: inline-block;
+  background: #e74c3c;
+  color: #ffffff;
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+/* ===== SEPARADORES E LINKS ===== */
+
+hr {
+  border: none;
+  border-top: 1px solid #e0e6ed;
+  margin: 25px 0;
+}
+
+a {
+  color: #3498db;
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+/* ===== LISTAS ===== */
+
+#triagens {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(100%, 240px), 1fr)
+  );
+  gap: 15px;
+}
+
+#listaMedicacoes,
+#listaUsuarios {
+  margin-top: 15px;
+}
+
+/* ===== ADAPTAÇÃO PARA CELULAR ===== */
+
+@media (max-width: 600px) {
+  body {
+    padding: 8px 0;
+  }
+
+  .container {
+    width: 94%;
+    padding: 18px;
+    margin: 12px auto;
+  }
+
+  h2 {
+    font-size: 23px;
+  }
+
+  h3 {
+    font-size: 19px;
+  }
+
+  #triagens {
+    grid-template-columns: 1fr;
+  }
+
+  input,
+  select,
+  textarea,
+  button {
+    font-size: 15px;
+  }
+}

@@ -1,0 +1,109 @@
+```html
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Atendimento - Lumena Hospital</title>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f4f8;
+            color: #2c3e50;
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            padding: 30px;
+            background: white;
+            border-radius: 12px;
+            border-top: 5px solid #3498db;
+            box-shadow: 0 5px 20px rgba(0,0,0,.1);
+        }
+
+        h2 {
+            text-align: center;
+            color: #234766;
+            margin: 0 0 25px;
+        }
+
+        input, select, button {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            margin-top: 14px;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        input, select {
+            border: 1px solid #ccd6e0;
+            background: #f9fbfd;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52,152,219,.12);
+        }
+
+        input[type="file"] { background: white; }
+
+        button {
+            background: #3498db;
+            color: white;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover { background: #2980b9; }
+
+        @media (max-width: 480px) {
+            .container { padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Atendimento</h2>
+
+        <input id="nome" placeholder="Nome">
+        <input id="cpf" placeholder="CPF">
+
+        <select id="tipo">
+            <option>Convenio</option>
+            <option>Particular</option>
+        </select>
+
+        <input type="file" id="foto">
+
+        <button onclick="cadastrar()">Cadastrar</button>
+    </div>
+
+    <script>
+        function cadastrar(){
+            fetch("http://localhost:3000/atendimento", {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({
+                    nome: nome.value,
+                    cpf: cpf.value,
+                    tipo: tipo.value
+                })
+            });
+            alert("Paciente enviado para triagem");
+        }
+    </script>
+</body>
+</html>
