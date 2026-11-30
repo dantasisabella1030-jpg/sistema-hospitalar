@@ -13,14 +13,14 @@ const DB_FILE = path.join(__dirname, "db.json");
 
 function readDB() {
   if (!fs.existsSync(DB_FILE)) {
-    return { usuarios: [], pacientes: [], triagens: [], consultas: [] };
+    return { usuarios: [], pacientes: [], triagens: [], consultas: [], chamadasTV: [] };
   }
-
   const db = JSON.parse(fs.readFileSync(DB_FILE, "utf8"));
   db.usuarios ||= [];
   db.pacientes ||= [];
   db.triagens ||= [];
   db.consultas ||= [];
+  db.chamadasTV ||= [];
   return db;
 }
 
@@ -28,34 +28,21 @@ function writeDB(data) {
   fs.writeFileSync(DB_FILE, JSON.stringify(data, null, 2));
 }
 
-// LOGIN
 app.post("/login", (req, res) => {
   const db = readDB();
-  const user = db.usuarios.find(u =>
-    u.usuario === req.body.usuario && u.senha === req.body.senha
-  );
-
+  const user = db.usuarios.find(u => u.usuario === req.body.usuario && u.senha === req.body.senha);
   if (!user) return res.status(401).json({ erro: "Login inválido" });
   res.json(user);
 });
 
-// ATENDIMENTO
 app.post("/atendimento", (req, res) => {
   const db = readDB();
-  const paciente = {
-    id: Date.now(),
-    nome: req.body.nome,
-    cpf: req.body.cpf,
-    tipo: req.body.tipo,
-    status: "triagem",
-    createdAt: new Date()
-  };
+  const paciente = { id: Date.now(), nome: req.body.nome, cpf: req.body.cpf, tipo: req.body.tipo, status: "triagem", createdAt: new Date() };
   db.pacientes.push(paciente);
   writeDB(db);
   res.json(paciente);
 });
 
-// PACIENTES AGUARDANDO TRIAGEM
 app.get("/pacientes", (req, res) => {
   try {
     const db = readDB();
@@ -66,65 +53,63 @@ app.get("/pacientes", (req, res) => {
   }
 });
 
-// TRIAGEM
+// Chama o paciente selecionado e mantém as últimas chamadas para a tela da TV.
+app.post("/tv/chamada", (req, res) => {
+  try {
+    const db = readDB();
+    const paciente = db.pacientes.find(p => String(p.id) === String(req.body.pacienteId));
+    if (!paciente) return res.status(404).json({ erro: "Paciente não encontrado na fila." });
+
+    const chamadas = db.chamadasTV;
+    const ultimaChamada = chamadas[0];
+    const chamada = {
+      id: Date.now(),
+      paciente: paciente.nome || "Paciente sem nome",
+      tipo: paciente.tipo || "",
+      localTipo: "GUICHÊ",
+      localNumero: ultimaChamada ? Number(ultimaChamada.localNumero) % 99 + 1 : 1,
+      createdAt: new Date()
+    };
+    db.chamadasTV = [chamada, ...chamadas].slice(0, 10);
+    writeDB(db);
+    res.status(201).json({ chamada });
+  } catch (erro) {
+    console.error("Erro ao chamar paciente na TV:", erro);
+    res.status(500).json({ erro: "Não foi possível registrar a chamada." });
+  }
+});
+
+app.get("/tv/chamada", (req, res) => {
+  try {
+    const chamadas = readDB().chamadasTV;
+    res.json({ chamada: chamadas[0] || null, historico: chamadas.slice(1, 5) });
+  } catch (erro) {
+    console.error("Erro ao carregar chamadas da TV:", erro);
+    res.status(500).json({ erro: "Não foi possível carregar as chamadas." });
+  }
+});
+
 app.post("/triagem", (req, res) => {
   const db = readDB();
   let risco = req.body.risco;
-
   if (req.body.temperatura >= 39) risco = "vermelho";
   else if (req.body.temperatura >= 38) risco = "amarelo";
   else if (!risco) risco = "verde";
-
-  const triagem = {
-    id: Date.now(),
-    nome: req.body.nome,
-    sintoma: req.body.sintoma,
-    temperatura: req.body.temperatura,
-    alergia: req.body.alergia,
-    observacao: req.body.observacao,
-    risco,
-    status: "aguardando_medico",
-    createdAt: new Date()
-  };
+  const triagem = { id: Date.now(), nome: req.body.nome, sintoma: req.body.sintoma, temperatura: req.body.temperatura, alergia: req.body.alergia, observacao: req.body.observacao, risco, status: "aguardando_medico", createdAt: new Date() };
   db.triagens.push(triagem);
   writeDB(db);
   res.json(triagem);
 });
 
-// LISTAR TRIAGENS
-app.get("/triagens", (req, res) => {
-  const db = readDB();
-  res.json(db.triagens);
-});
-
-// LISTA DE MEDICAÇÕES
-app.get("/lista-medicacoes", (req, res) => {
-  res.json([
-    "Dipirona", "Paracetamol", "Ibuprofeno", "Amoxicilina", "Azitromicina",
-    "Loratadina", "Omeprazol", "Buscopan", "Dramin", "Soro fisiológico"
-  ]);
-});
-
-// CONSULTA
+app.get("/triagens", (req, res) => res.json(readDB().triagens));
+app.get("/lista-medicacoes", (req, res) => res.json(["Dipirona", "Paracetamol", "Ibuprofeno", "Amoxicilina", "Azitromicina", "Loratadina", "Omeprazol", "Buscopan", "Dramin", "Soro fisiológico"]));
 app.post("/consulta", (req, res) => {
   const db = readDB();
-  const consulta = {
-    id: Date.now(),
-    paciente: req.body.paciente,
-    diagnostico: req.body.diagnostico,
-    medicacao: req.body.medicacao,
-    obs: req.body.obs,
-    createdAt: new Date()
-  };
+  const consulta = { id: Date.now(), paciente: req.body.paciente, diagnostico: req.body.diagnostico, medicacao: req.body.medicacao, obs: req.body.obs, createdAt: new Date() };
   db.consultas.push(consulta);
   writeDB(db);
   res.json(consulta);
 });
-
-// MEDICAÇÕES
-app.get("/medicacoes", (req, res) => {
-  const db = readDB();
-  res.json(db.consultas);
-});
+app.get("/medicacoes", (req, res) => res.json(readDB().consultas));
 
 module.exports = app;

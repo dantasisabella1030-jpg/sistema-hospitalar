@@ -24,6 +24,8 @@
         .pacientes-fila h3 span { display: block; margin-top: 8px; color: #667788; font-size: 13px; font-weight: normal; }
         #fila-pacientes { margin-top: 12px; overflow-wrap: anywhere; }
         #fila-pacientes .card { padding: 14px; margin: 10px 0; background: white; border: 1px solid #dfe6ed; border-left: 4px solid #3498db; border-radius: 8px; }
+        #fila-pacientes .card button { display: block; margin-top: 10px; padding: 8px 12px; font-size: 14px; background: #1769aa; }
+        #mensagem-fila { margin-top: 10px; font-weight: bold; }
         #resultado { margin-top: 18px; padding: 12px; border-radius: 8px; font-weight: bold; }
         #resultado:empty { display: none; }
         #resultado.erro { background: #fdecea; color: #a12622; }
@@ -49,9 +51,10 @@
     <input id="nome" placeholder="Nome do paciente" autocomplete="name">
 
     <section class="pacientes-fila">
-        <h3>Pacientes cadastrados no atendimento <span>Lista de pacientes aguardando triagem</span></h3>
+        <h3>Pacientes cadastrados no atendimento <span>Clique em “Chamar na TV” para exibir o paciente na tela</span></h3>
         <div id="fila-pacientes" aria-live="polite">Carregando pacientes...</div>
         <button type="button" onclick="carregarPacientes()" style="margin-top:8px;background:#6c757d;font-size:13px;padding:6px 12px">Atualizar fila</button>
+        <div id="mensagem-fila" role="status" aria-live="polite"></div>
     </section>
 
     <select id="sintoma">
@@ -78,7 +81,7 @@
 </div>
 
 <script>
-const API_BASE = ""; // Usa a mesma origem em localhost e no deploy.
+const API_BASE = ""; // API servida pela mesma origem no Render.
 
 function mostrarErro(elemento, mensagem) {
     elemento.textContent = mensagem;
@@ -90,12 +93,12 @@ async function carregarPacientes() {
     fila.textContent = "Carregando pacientes...";
     try {
         const resposta = await fetch(`${API_BASE}/pacientes`);
-        if (!resposta.ok) throw new Error(`Servidor respondeu HTTP ${resposta.status}`);
+        if (!resposta.ok) throw new Error(`HTTP ${resposta.status}`);
         const pacientes = await resposta.json();
-        if (!Array.isArray(pacientes)) throw new Error("A resposta da API não contém uma lista de pacientes.");
+        if (!Array.isArray(pacientes)) throw new Error("Resposta inválida da API");
         fila.replaceChildren();
         if (pacientes.length === 0) {
-            fila.textContent = "Nenhum paciente cadastrado para triagem.";
+            fila.textContent = "Nenhum paciente aguardando triagem.";
             return;
         }
         pacientes.forEach(paciente => {
@@ -105,12 +108,37 @@ async function carregarPacientes() {
             nome.textContent = paciente.nome || "Paciente sem nome";
             const detalhes = document.createElement("div");
             detalhes.textContent = `Tipo: ${paciente.tipo || "Não informado"} · Status: ${paciente.status || "triagem"}`;
-            card.append(nome, detalhes);
+            const botao = document.createElement("button");
+            botao.type = "button";
+            botao.textContent = "Chamar na TV";
+            botao.addEventListener("click", () => chamarNaTV(paciente, botao));
+            card.append(nome, detalhes, botao);
             fila.appendChild(card);
         });
     } catch (erro) {
         console.error("Erro ao carregar pacientes:", erro);
-        fila.textContent = "Não foi possível carregar a fila. Verifique se o servidor está iniciado e tente atualizar.";
+        fila.textContent = "Não foi possível carregar a fila. Verifique a conexão com o servidor e atualize.";
+    }
+}
+
+async function chamarNaTV(paciente, botao) {
+    const mensagem = document.getElementById("mensagem-fila");
+    botao.disabled = true;
+    mensagem.textContent = "Enviando chamada para a TV...";
+    try {
+        const resposta = await fetch(`${API_BASE}/tv/chamada`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ pacienteId: paciente.id })
+        });
+        const dados = await resposta.json().catch(() => ({}));
+        if (!resposta.ok) throw new Error(dados.erro || `HTTP ${resposta.status}`);
+        mensagem.textContent = `${paciente.nome || "Paciente"} chamado(a) na TV.`;
+    } catch (erro) {
+        console.error("Erro ao chamar paciente na TV:", erro);
+        mensagem.textContent = "Não foi possível chamar na TV. Tente novamente.";
+    } finally {
+        botao.disabled = false;
     }
 }
 
@@ -130,12 +158,10 @@ async function salvar() {
     const temperatura = Number(document.getElementById("temp").value);
     const alergia = document.getElementById("alergia").value.trim();
     const observacao = document.getElementById("observacao").value.trim();
-
     if (!nome || !sintoma) {
         mostrarErro(resultado, "Informe o nome do paciente e selecione o sintoma.");
         return;
     }
-
     const risco = classificarRisco(sintoma, temperatura);
     botao.disabled = true;
     resultado.className = "";
@@ -148,14 +174,14 @@ async function salvar() {
         });
         if (!resposta.ok) {
             const erroServidor = await resposta.json().catch(() => ({}));
-            throw new Error(erroServidor.erro || `Servidor respondeu HTTP ${resposta.status}`);
+            throw new Error(erroServidor.erro || `HTTP ${resposta.status}`);
         }
         resultado.className = risco;
         resultado.textContent = `Triagem salva. Classificação: ${risco.toUpperCase()}`;
         await carregarPacientes();
     } catch (erro) {
         console.error("Erro ao salvar triagem:", erro);
-        mostrarErro(resultado, "Não foi possível salvar. Verifique se o servidor está iniciado e tente novamente.");
+        mostrarErro(resultado, "Não foi possível salvar. Verifique a conexão com o servidor e tente novamente.");
     } finally {
         botao.disabled = false;
     }
