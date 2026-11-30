@@ -87,41 +87,25 @@ app.post("/usuarios", (req, res) => {
     }
 
     const nomeUsuario = usuario.trim();
-
     const existente = db.usuarios.find(
       u => u.usuario.toLowerCase() === nomeUsuario.toLowerCase()
     );
 
     if (existente) {
-      return res.status(409).json({
-        erro: "Esse usuário já está cadastrado."
-      });
+      return res.status(409).json({ erro: "Esse usuário já está cadastrado." });
     }
 
-    const novoUsuario = {
-      id: Date.now(),
-      usuario: nomeUsuario,
-      senha,
-      tipo
-    };
-
+    const novoUsuario = { id: Date.now(), usuario: nomeUsuario, senha, tipo };
     db.usuarios.push(novoUsuario);
     writeDB(db);
 
     res.status(201).json({
       mensagem: "Usuário cadastrado com sucesso!",
-      usuario: {
-        id: novoUsuario.id,
-        usuario: novoUsuario.usuario,
-        tipo: novoUsuario.tipo
-      }
+      usuario: { id: novoUsuario.id, usuario: novoUsuario.usuario, tipo: novoUsuario.tipo }
     });
   } catch (erro) {
     console.error("Erro ao cadastrar usuário:", erro);
-
-    res.status(500).json({
-      erro: "Erro ao salvar o usuário."
-    });
+    res.status(500).json({ erro: "Erro ao salvar o usuário." });
   }
 });
 
@@ -129,27 +113,28 @@ app.post("/usuarios", (req, res) => {
 app.get("/usuarios", (req, res) => {
   try {
     const db = readDB();
-
-    const usuarios = db.usuarios.map(u => ({
-      id: u.id,
-      usuario: u.usuario,
-      tipo: u.tipo
-    }));
-
+    const usuarios = db.usuarios.map(u => ({ id: u.id, usuario: u.usuario, tipo: u.tipo }));
     res.json(usuarios);
   } catch (erro) {
     console.error("Erro ao listar usuários:", erro);
+    res.status(500).json({ erro: "Erro ao carregar os usuários." });
+  }
+});
 
-    res.status(500).json({
-      erro: "Erro ao carregar os usuários."
-    });
+// LISTAR PACIENTES PARA A FILA DE TRIAGEM
+app.get("/pacientes", (req, res) => {
+  try {
+    const db = readDB();
+    res.json(db.pacientes.filter(paciente => paciente.status === "triagem"));
+  } catch (erro) {
+    console.error("Erro ao listar pacientes:", erro);
+    res.status(500).json({ erro: "Erro ao carregar os pacientes." });
   }
 });
 
 // ATENDIMENTO
 app.post("/atendimento", (req, res) => {
   const db = readDB();
-
   const paciente = {
     id: Date.now(),
     nome: req.body.nome,
@@ -158,26 +143,19 @@ app.post("/atendimento", (req, res) => {
     status: "triagem",
     createdAt: new Date()
   };
-
   db.pacientes.push(paciente);
   writeDB(db);
-
   res.json(paciente);
 });
 
 // TRIAGEM
 app.post("/triagem", (req, res) => {
   const db = readDB();
-
   let risco = req.body.risco;
 
-  if (req.body.temperatura >= 39) {
-    risco = "vermelho";
-  } else if (req.body.temperatura >= 38) {
-    risco = "amarelo";
-  } else if (!risco) {
-    risco = "verde";
-  }
+  if (req.body.temperatura >= 39) risco = "vermelho";
+  else if (req.body.temperatura >= 38) risco = "amarelo";
+  else if (!risco) risco = "verde";
 
   const triagem = {
     id: Date.now(),
@@ -190,10 +168,8 @@ app.post("/triagem", (req, res) => {
     status: "aguardando_medico",
     createdAt: new Date()
   };
-
   db.triagens.push(triagem);
   writeDB(db);
-
   res.json(triagem);
 });
 
@@ -206,23 +182,14 @@ app.get("/triagens", (req, res) => {
 // LISTA DE MEDICAÇÕES
 app.get("/lista-medicacoes", (req, res) => {
   res.json([
-    "Dipirona",
-    "Paracetamol",
-    "Ibuprofeno",
-    "Amoxicilina",
-    "Azitromicina",
-    "Loratadina",
-    "Omeprazol",
-    "Buscopan",
-    "Dramin",
-    "Soro fisiológico"
+    "Dipirona", "Paracetamol", "Ibuprofeno", "Amoxicilina", "Azitromicina",
+    "Loratadina", "Omeprazol", "Buscopan", "Dramin", "Soro fisiológico"
   ]);
 });
 
 // CONSULTA
 app.post("/consulta", (req, res) => {
   const db = readDB();
-
   const consulta = {
     id: Date.now(),
     paciente: req.body.paciente,
@@ -231,10 +198,8 @@ app.post("/consulta", (req, res) => {
     obs: req.body.obs,
     createdAt: new Date()
   };
-
   db.consultas.push(consulta);
   writeDB(db);
-
   res.json(consulta);
 });
 

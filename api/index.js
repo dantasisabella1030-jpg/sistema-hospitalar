@@ -7,22 +7,21 @@ const app = express();
 
 app.use(express.json());
 app.use(cors());
-
 app.use(express.static(path.join(__dirname, "../frontend")));
 
 const DB_FILE = path.join(__dirname, "db.json");
 
 function readDB() {
   if (!fs.existsSync(DB_FILE)) {
-    return {
-      usuarios: [],
-      pacientes: [],
-      triagens: [],
-      consultas: []
-    };
+    return { usuarios: [], pacientes: [], triagens: [], consultas: [] };
   }
 
-  return JSON.parse(fs.readFileSync(DB_FILE));
+  const db = JSON.parse(fs.readFileSync(DB_FILE, "utf8"));
+  db.usuarios ||= [];
+  db.pacientes ||= [];
+  db.triagens ||= [];
+  db.consultas ||= [];
+  return db;
 }
 
 function writeDB(data) {
@@ -32,25 +31,17 @@ function writeDB(data) {
 // LOGIN
 app.post("/login", (req, res) => {
   const db = readDB();
-
   const user = db.usuarios.find(u =>
-    u.usuario === req.body.usuario &&
-    u.senha === req.body.senha
+    u.usuario === req.body.usuario && u.senha === req.body.senha
   );
 
-  if (!user) {
-    return res.status(401).json({
-      erro: "Login inválido"
-    });
-  }
-
+  if (!user) return res.status(401).json({ erro: "Login inválido" });
   res.json(user);
 });
 
 // ATENDIMENTO
 app.post("/atendimento", (req, res) => {
   const db = readDB();
-
   const paciente = {
     id: Date.now(),
     nome: req.body.nome,
@@ -59,26 +50,30 @@ app.post("/atendimento", (req, res) => {
     status: "triagem",
     createdAt: new Date()
   };
-
   db.pacientes.push(paciente);
   writeDB(db);
-
   res.json(paciente);
+});
+
+// PACIENTES AGUARDANDO TRIAGEM
+app.get("/pacientes", (req, res) => {
+  try {
+    const db = readDB();
+    res.json(db.pacientes.filter(paciente => paciente.status === "triagem"));
+  } catch (erro) {
+    console.error("Erro ao listar pacientes:", erro);
+    res.status(500).json({ erro: "Erro ao carregar os pacientes." });
+  }
 });
 
 // TRIAGEM
 app.post("/triagem", (req, res) => {
   const db = readDB();
-
   let risco = req.body.risco;
 
-  if (req.body.temperatura >= 39) {
-    risco = "vermelho";
-  } else if (req.body.temperatura >= 38) {
-    risco = "amarelo";
-  } else if (!risco) {
-    risco = "verde";
-  }
+  if (req.body.temperatura >= 39) risco = "vermelho";
+  else if (req.body.temperatura >= 38) risco = "amarelo";
+  else if (!risco) risco = "verde";
 
   const triagem = {
     id: Date.now(),
@@ -91,10 +86,8 @@ app.post("/triagem", (req, res) => {
     status: "aguardando_medico",
     createdAt: new Date()
   };
-
   db.triagens.push(triagem);
   writeDB(db);
-
   res.json(triagem);
 });
 
@@ -104,26 +97,17 @@ app.get("/triagens", (req, res) => {
   res.json(db.triagens);
 });
 
-// IMPLEMENTADO: rota com lista fixa de medicações
+// LISTA DE MEDICAÇÕES
 app.get("/lista-medicacoes", (req, res) => {
   res.json([
-    "Dipirona",
-    "Paracetamol",
-    "Ibuprofeno",
-    "Amoxicilina",
-    "Azitromicina",
-    "Loratadina",
-    "Omeprazol",
-    "Buscopan",
-    "Dramin",
-    "Soro fisiológico"
+    "Dipirona", "Paracetamol", "Ibuprofeno", "Amoxicilina", "Azitromicina",
+    "Loratadina", "Omeprazol", "Buscopan", "Dramin", "Soro fisiológico"
   ]);
 });
 
 // CONSULTA
 app.post("/consulta", (req, res) => {
   const db = readDB();
-
   const consulta = {
     id: Date.now(),
     paciente: req.body.paciente,
@@ -132,10 +116,8 @@ app.post("/consulta", (req, res) => {
     obs: req.body.obs,
     createdAt: new Date()
   };
-
   db.consultas.push(consulta);
   writeDB(db);
-
   res.json(consulta);
 });
 
@@ -145,5 +127,4 @@ app.get("/medicacoes", (req, res) => {
   res.json(db.consultas);
 });
 
-// START
 module.exports = app;
