@@ -1,10 +1,10 @@
-```html
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Lumena Hospital</title>
+    <link rel="icon" href="data:,">
 
     <style>
         * { box-sizing: border-box; }
@@ -68,6 +68,11 @@
 
         button:hover { background: #2980b9; }
 
+        button:disabled {
+            opacity: .7;
+            cursor: wait;
+        }
+
         @media (max-width: 480px) {
             .container { padding: 24px; }
             h2 { font-size: 23px; }
@@ -77,36 +82,69 @@
 <body>
     <div class="container">
         <h2>🏥 Lumena Hospital</h2>
-        <input id="usuario" placeholder="Usuário">
-        <input id="senha" type="password" placeholder="Senha">
-        <button onclick="login()">Entrar</button>
+        <form id="formLogin">
+            <input id="usuario" name="usuario" placeholder="Usuário" autocomplete="username" required>
+            <input id="senha" name="senha" type="password" placeholder="Senha" autocomplete="current-password" required>
+            <button id="botaoLogin" type="submit">Entrar</button>
+        </form>
     </div>
 
     <script>
-        function login() {
-            fetch("http://localhost:3000/login", {
-                method: "POST",
-                headers: {"Content-Type": "application/json"},
-                body: JSON.stringify({
-                    usuario: usuario.value,
-                    senha: senha.value
-                })
-            })
-            .then(r => r.json())
-            .then(data => {
-                if(data.tipo === "triagem") location.href = "triagem.html";
-                if(data.tipo === "medico") location.href = "medico.html";
-                if(data.tipo === "atendimento") location.href = "atendimento.html";
-            });
-        }
+        const formLogin = document.getElementById("formLogin");
 
-        // Atalho secreto: Ctrl + alt + A redireciona para admin.html
-        window.addEventListener("keydown", function(e) {
-            if (e.ctrlKey && e.altKey && (e.key === "a" || e.key ==="A")) {
-                e.preventDefault();
-                window.location.href = "admin.html"
+        formLogin.addEventListener("submit", async (event) => {
+            event.preventDefault();
+
+            const botao = document.getElementById("botaoLogin");
+            botao.disabled = true;
+            botao.textContent = "Entrando...";
+
+            try {
+                // Caminho relativo: em produção, usa o mesmo domínio hospedado no Render.
+                const resposta = await fetch("/login", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        usuario: document.getElementById("usuario").value.trim(),
+                        senha: document.getElementById("senha").value
+                    })
+                });
+
+                const dados = await resposta.json();
+                if (!resposta.ok) {
+                    throw new Error(dados.erro || "Usuário ou senha inválidos.");
+                }
+
+                const paginas = {
+                    triagem: "triagem.html",
+                    medico: "medico.html",
+                    atendimento: "atendimento.html"
+                };
+                const destino = paginas[dados.tipo];
+
+                if (!destino) {
+                    throw new Error("O setor deste usuário não possui uma página configurada.");
+                }
+
+                window.location.href = destino;
+            } catch (erro) {
+                console.error("Falha no login:", erro);
+                alert(erro instanceof TypeError
+                    ? "Não foi possível conectar ao servidor. Verifique se o serviço do Render está ativo e tente novamente."
+                    : erro.message);
+            } finally {
+                botao.disabled = false;
+                botao.textContent = "Entrar";
             }
-        })
+        });
+
+        // Atalho Ctrl + Alt + A para abrir a tela de cadastro de usuários.
+        window.addEventListener("keydown", (event) => {
+            if (event.ctrlKey && event.altKey && event.key.toLowerCase() === "a") {
+                event.preventDefault();
+                window.location.href = "admin.html";
+            }
+        });
     </script>
 </body>
 </html>
