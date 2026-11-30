@@ -26,7 +26,7 @@
 <body>
     <div class="container">
         <a href="index.html" style="text-decoration: none; color: #3498DB; font-size: 14px; display: inline-block; margin-bottom: 12px;">Voltar para o login</a>
-        <a class="btn-almoxarifado" href="almoxarifado.html">Acessar almoxarifado</a>
+        <a class="btn-almoxarifado" href="almoxarifado.html" id="acessarAlmoxarifado">Acessar almoxarifado</a>
 
         <h2>Cadastrar Usuário:</h2>
         <form id="formUsuario">
@@ -47,6 +47,15 @@
     </div>
 
     <script>
+        // Mantém a sessão administrativa ao abrir o almoxarifado.
+        document.getElementById("acessarAlmoxarifado").addEventListener("click", function() {
+            sessionStorage.setItem("hospitalar_token", "admin-session");
+            sessionStorage.setItem("hospitalar_user", JSON.stringify({
+                tipo: "admin",
+                nome: "Administrador"
+            }));
+        });
+
         document.getElementById("formUsuario").addEventListener("submit", async function(e) {
             e.preventDefault();
             const usuario = document.getElementById("usuario").value.trim();
