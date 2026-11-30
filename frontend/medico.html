@@ -1,253 +1,206 @@
-```html
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Painel Médico</title>
-
     <style>
         * { box-sizing: border-box; }
-
-        body {
-            font-family: Arial, sans-serif;
-            background: #f0f4f8;
-            color: #2c3e50;
-            margin: 0;
-            padding: 20px 0;
-        }
-
-        .container {
-            width: 90%;
-            max-width: 1100px;
-            margin: 20px auto;
-            padding: 28px;
-            background: white;
-            border-radius: 12px;
-            border-top: 5px solid #3498db;
-            box-shadow: 0 5px 20px rgba(0,0,0,.1);
-        }
-
-        h2 {
-            text-align: center;
-            color: #234766;
-            margin: 0 0 25px;
-        }
-
+        body { font-family: Arial, sans-serif; background: #f0f4f8; color: #2c3e50; margin: 0; padding: 20px 0; }
+        .container { width: 90%; max-width: 1100px; margin: 20px auto; padding: 28px; background: white; border-radius: 12px; border-top: 5px solid #3498db; box-shadow: 0 5px 20px rgba(0,0,0,.1); }
+        h2 { text-align: center; color: #234766; margin: 0 0 25px; }
         h3 { color: #2c5d80; }
-
-        input, select, textarea, button {
-            display: block;
-            width: 100%;
-            padding: 12px;
-            margin-top: 10px;
-            border-radius: 8px;
-            font-size: 16px;
-        }
-
-        input, select, textarea {
-            border: 1px solid #ccd6e0;
-            background: #f9fbfd;
-        }
-
-        input:focus, select:focus, textarea:focus {
-            outline: none;
-            border-color: #3498db;
-            box-shadow: 0 0 0 3px rgba(52,152,219,.12);
-        }
-
-        textarea {
-            min-height: 100px;
-            resize: vertical;
-        }
-
-        input[readonly] {
-            background: #edf2f7;
-            color: #667788;
-        }
-
-        button {
-            background: #3498db;
-            color: white;
-            border: none;
-            font-weight: bold;
-            cursor: pointer;
-        }
-
+        input, select, textarea, button { display: block; width: 100%; padding: 12px; margin-top: 10px; border-radius: 8px; font-size: 16px; }
+        input, select, textarea { border: 1px solid #ccd6e0; background: #f9fbfd; }
+        input:focus, select:focus, textarea:focus { outline: none; border-color: #3498db; box-shadow: 0 0 0 3px rgba(52,152,219,.12); }
+        textarea { min-height: 100px; resize: vertical; }
+        input[readonly] { background: #edf2f7; color: #667788; }
+        button { background: #3498db; color: white; border: none; font-weight: bold; cursor: pointer; }
         button:hover { background: #2980b9; }
-
-        .card {
-            background: white;
-            border: 1px solid #dfe6ed;
-            border-left: 4px solid #3498db;
-            padding: 18px;
-            margin: 0;
-            border-radius: 10px;
-            box-shadow: 0 2px 8px rgba(0,0,0,.05);
-            overflow-wrap: anywhere;
-        }
-
+        button:disabled { opacity: .6; cursor: wait; }
+        .card { background: white; border: 1px solid #dfe6ed; border-left: 4px solid #3498db; padding: 18px; margin: 0; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,.05); overflow-wrap: anywhere; }
         .card h3 { margin-top: 0; }
-
-        .card p {
-            color: #526477;
-            line-height: 1.5;
-        }
-
-        .verde, .amarelo, .vermelho {
-            display: inline-block;
-            padding: 5px 10px;
-            border-radius: 6px;
-            font-size: 13px;
-            font-weight: bold;
-        }
-
+        .card p { color: #526477; line-height: 1.5; }
+        .card button { margin-top: 12px; }
+        .verde, .amarelo, .vermelho { display: inline-block; padding: 5px 10px; border-radius: 6px; font-size: 13px; font-weight: bold; }
         .verde { background: #2ecc71; color: white; }
         .amarelo { background: #f1c40f; color: #493b00; }
         .vermelho { background: #e74c3c; color: white; }
-
-        hr {
-            border: none;
-            border-top: 1px solid #e0e6ed;
-            margin: 25px 0;
-        }
-
-        #triagens {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
-            gap: 15px;
-        }
-
-        @media (max-width: 600px) {
-            .container { width: 94%; padding: 18px; }
-            #triagens { grid-template-columns: 1fr; }
-        }
+        hr { border: none; border-top: 1px solid #e0e6ed; margin: 25px 0; }
+        #triagens { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 15px; }
+        #mensagem { margin-top: 12px; font-weight: bold; }
+        #mensagem.erro { color: #b42318; }
+        #mensagem.sucesso { color: #167447; }
+        .form-row { display: grid; grid-template-columns: 1fr 2fr; gap: 12px; }
+        @media (max-width: 600px) { .container { width: 94%; padding: 18px; } #triagens { grid-template-columns: 1fr; } .form-row { grid-template-columns: 1fr; gap: 0; } }
     </style>
 </head>
 <body>
-    <div class="container">
+    <main class="container">
         <h2>🩺 Painel Médico</h2>
-
-        <div id="triagens"></div>
-
+        <div id="triagens" aria-live="polite">Carregando triagens...</div>
         <hr>
-
         <h3>Consulta</h3>
-
         <input id="paciente" placeholder="Paciente" readonly>
         <input id="diagnostico" placeholder="Diagnóstico">
-
-        <select id="medicacao">
-            <option value="">Selecione a medicação</option>
+        <select id="medicacao" required>
+            <option value="">Carregando medicamentos do estoque...</option>
         </select>
-
-        <textarea id="obs" placeholder="Observações"></textarea>
-
-        <button onclick="salvar()">Salvar</button>
-    </div>
+        <div class="form-row">
+            <input id="quantidadeMedicacao" type="number" value="1" min="1" step="1" aria-label="Quantidade a dispensar" required>
+            <textarea id="obs" placeholder="Observações"></textarea>
+        </div>
+        <button id="salvarConsulta" type="button" onclick="salvar()">Salvar consulta e dispensar medicamento</button>
+        <div id="mensagem" role="status" aria-live="polite"></div>
+    </main>
 
     <script>
         let triagensCarregadas = [];
+        let medicamentosEstoque = [];
 
-        function carregar() {
-            fetch("/triagens")
-                .then(r => r.json())
-                .then(data => {
-                    triagensCarregadas = data;
+        async function respostaJson(resposta) {
+            const dados = await resposta.json().catch(() => ({}));
+            if (!resposta.ok) throw new Error(dados.erro || `Erro HTTP ${resposta.status}`);
+            return dados;
+        }
 
-                    const div = document.getElementById("triagens");
-                    div.innerHTML = "";
-
-                    data.forEach((t, index) => {
-                        div.innerHTML += `
-                            <div class="card">
-                                <h3>${t.nome}</h3>
-
-                                <p><b>Sintoma:</b> ${t.sintoma || "Não informado"}</p>
-                                <p><b>Temperatura:</b> ${t.temperatura || "Não informada"}°C</p>
-
-                                <p>
-                                    <span class="${t.risco}">
-                                        ${t.risco}
-                                    </span>
-                                </p>
-
-                                <p><b>Alergia:</b> ${t.alergia || "Nenhuma"}</p>
-                                <p><b>Observação:</b> ${t.observacao || "Nenhuma"}</p>
-
-                                <button onclick="selecionar(${index})">
-                                    Atender
-                                </button>
-                            </div>
-                        `;
-                    });
+        async function carregar() {
+            const div = document.getElementById("triagens");
+            try {
+                const data = await respostaJson(await fetch("/triagens"));
+                if (!Array.isArray(data)) throw new Error("Resposta inválida ao carregar triagens.");
+                triagensCarregadas = data;
+                div.replaceChildren();
+                if (data.length === 0) {
+                    div.textContent = "Nenhum paciente aguardando atendimento médico.";
+                    return;
+                }
+                data.forEach((triagem, index) => {
+                    const card = document.createElement("article");
+                    card.className = "card";
+                    const titulo = document.createElement("h3");
+                    titulo.textContent = triagem.nome || "Paciente sem nome";
+                    const sintoma = document.createElement("p");
+                    sintoma.textContent = `Sintoma: ${triagem.sintoma || "Não informado"}`;
+                    const temperatura = document.createElement("p");
+                    temperatura.textContent = `Temperatura: ${triagem.temperatura ?? "Não informada"}°C`;
+                    const risco = document.createElement("p");
+                    const badge = document.createElement("span");
+                    badge.className = ["verde", "amarelo", "vermelho"].includes(triagem.risco) ? triagem.risco : "";
+                    badge.textContent = triagem.risco || "Risco não informado";
+                    risco.appendChild(badge);
+                    const alergia = document.createElement("p");
+                    alergia.textContent = `Alergia: ${triagem.alergia || "Nenhuma"}`;
+                    const observacao = document.createElement("p");
+                    observacao.textContent = `Observação: ${triagem.observacao || "Nenhuma"}`;
+                    const botao = document.createElement("button");
+                    botao.type = "button";
+                    botao.textContent = "Atender";
+                    botao.addEventListener("click", () => selecionar(index));
+                    card.append(titulo, sintoma, temperatura, risco, alergia, observacao, botao);
+                    div.appendChild(card);
                 });
+            } catch (error) {
+                console.error("Erro ao carregar triagens:", error);
+                div.textContent = "Não foi possível carregar a fila de triagem.";
+            }
         }
 
         function selecionar(index) {
-            const t = triagensCarregadas[index];
-
-            document.getElementById("paciente").value = t.nome;
-            document.getElementById("obs").value = t.observacao || "";
-
-            if (t.alergia && t.alergia !== "Nenhuma") {
-                alert("⚠️ Paciente possui alergia: " + t.alergia);
+            const triagem = triagensCarregadas[index];
+            if (!triagem) return;
+            document.getElementById("paciente").value = triagem.nome || "Paciente sem nome";
+            document.getElementById("obs").value = triagem.observacao || "";
+            if (triagem.alergia && triagem.alergia.toLowerCase() !== "nenhuma") {
+                alert("⚠️ Paciente possui alergia: " + triagem.alergia);
             }
+            document.getElementById("paciente").dataset.triagemId = triagem.id;
         }
 
-        function carregarMedicacoes() {
-            fetch("/lista-medicacoes")
-                .then(r => r.json())
-                .then(data => {
-                    const select = document.getElementById("medicacao");
-
-                    select.innerHTML = `
-                        <option value="">Selecione a medicação</option>
-                    `;
-
-                    data.forEach(med => {
-                        const option = document.createElement("option");
-                        option.value = med;
-                        option.textContent = med;
-                        select.appendChild(option);
-                    });
+        async function carregarMedicacoes() {
+            const select = document.getElementById("medicacao");
+            try {
+                const estoque = await respostaJson(await fetch("/estoque"));
+                if (!Array.isArray(estoque)) throw new Error("Resposta inválida ao carregar o estoque.");
+                medicamentosEstoque = estoque.filter(item => item.ativo !== false && Number(item.quantidade) > 0);
+                select.replaceChildren();
+                const placeholder = document.createElement("option");
+                placeholder.value = "";
+                placeholder.textContent = medicamentosEstoque.length ? "Selecione um medicamento disponível" : "Nenhum medicamento disponível no estoque";
+                select.appendChild(placeholder);
+                medicamentosEstoque.forEach(item => {
+                    const option = document.createElement("option");
+                    option.value = String(item.id);
+                    option.textContent = `${item.nome} — ${item.quantidade} ${item.unidade || "unidades"} disponíveis`;
+                    select.appendChild(option);
                 });
+            } catch (error) {
+                console.error("Erro ao carregar medicamentos do estoque:", error);
+                select.replaceChildren(new Option("Não foi possível carregar o estoque", ""));
+            }
         }
 
-        function salvar() {
-            const paciente = document.getElementById("paciente").value;
-            const diagnostico = document.getElementById("diagnostico").value;
-            const medicacao = document.getElementById("medicacao").value;
-            const obs = document.getElementById("obs").value;
+        async function salvar() {
+            const mensagem = document.getElementById("mensagem");
+            const botao = document.getElementById("salvarConsulta");
+            const paciente = document.getElementById("paciente").value.trim();
+            const medicamentoId = document.getElementById("medicacao").value;
+            const medicamento = medicamentosEstoque.find(item => String(item.id) === medicamentoId);
+            const quantidade = Number(document.getElementById("quantidadeMedicacao").value);
+            const diagnostico = document.getElementById("diagnostico").value.trim();
+            const obs = document.getElementById("obs").value.trim();
 
+            mensagem.className = "";
+            mensagem.textContent = "";
             if (!paciente) {
-                alert("Selecione um paciente clicando em Atender.");
+                mensagem.className = "erro";
+                mensagem.textContent = "Selecione um paciente clicando em Atender.";
+                return;
+            }
+            if (!medicamento) {
+                mensagem.className = "erro";
+                mensagem.textContent = "Selecione um medicamento disponível no estoque.";
+                return;
+            }
+            if (!Number.isInteger(quantidade) || quantidade <= 0) {
+                mensagem.className = "erro";
+                mensagem.textContent = "Informe uma quantidade inteira maior que zero.";
                 return;
             }
 
-            if (!medicacao) {
-                alert("Selecione uma medicação.");
-                return;
-            }
-
-            fetch("/consulta", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    paciente,
-                    diagnostico,
-                    medicacao,
-                    obs
-                })
-            })
-            .then(r => r.json())
-            .then(() => {
-                alert("Consulta salva");
-
+            botao.disabled = true;
+            botao.textContent = "Salvando consulta...";
+            try {
+                const resposta = await fetch(`/estoque/${encodeURIComponent(medicamentoId)}/dispensacoes`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        paciente,
+                        diagnostico,
+                        quantidade,
+                        obs,
+                        responsavel: "Médico"
+                    })
+                });
+                const dados = await respostaJson(resposta);
+                mensagem.className = "sucesso";
+                mensagem.textContent = `Consulta salva. ${quantidade} ${medicamento.unidade || "unidades"} de ${medicamento.nome} dispensada(s); saldo atualizado: ${dados.medicamento.quantidade}.`;
                 document.getElementById("diagnostico").value = "";
                 document.getElementById("medicacao").value = "";
+                document.getElementById("quantidadeMedicacao").value = "1";
                 document.getElementById("obs").value = "";
-            });
+                document.getElementById("paciente").value = "";
+                delete document.getElementById("paciente").dataset.triagemId;
+                await carregarMedicacoes();
+            } catch (error) {
+                mensagem.className = "erro";
+                mensagem.textContent = error.message || "Não foi possível salvar a consulta e dispensar o medicamento.";
+                console.error("Erro ao salvar consulta/dispensação:", error);
+                await carregarMedicacoes();
+            } finally {
+                botao.disabled = false;
+                botao.textContent = "Salvar consulta e dispensar medicamento";
+            }
         }
 
         carregar();

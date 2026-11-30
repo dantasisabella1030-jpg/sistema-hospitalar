@@ -176,6 +176,78 @@ router.post("/estoque/:id/saidas", (req, res) => {
   }
 });
 
+// Registra a consulta e dispensa o medicamento na mesma gravação para manter
+// o estoque consistente caso uma das operações falhe.
+router.post("/estoque/:id/dispensacoes", (req, res) => {
+  try {
+    const db = req.readDB();
+    ensureInventory(db);
+    db.consultas ||= [];
+
+    const item = db.estoque.find(med => String(med.id) === String(req.params.id));
+    if (!item || item.ativo === false) return notFound(res);
+
+    const quantidade = Number(req.body?.quantidade);
+    const paciente = typeof req.body?.paciente === "string" ? req.body.paciente.trim() : "";
+    if (!Number.isInteger(quantidade) || quantidade <= 0 || !paciente) {
+      return res.status(400).json({ erro: "Informe o paciente e uma quantidade inteira maior que zero." });
+    }
+
+    item.lotes ||= [];
+    const today = new Date().toISOString().slice(0, 10);
+    const availableLots = item.lotes
+      .filter(lot => lot.ativo !== false && (!lot.validade || lot.validade >= today))
+      .sort((a, b) => String(a.validade || "9999").localeCompare(String(b.validade || "9999")));
+    const available = availableLots.reduce((sum, lot) => sum + Number(lot.quantidade || 0), 0);
+    if (quantidade > available) {
+      return res.status(409).json({ erro: `Estoque válido insuficiente para ${item.nome}. Disponível: ${available}.` });
+    }
+
+    let remaining = quantidade;
+    const lotsUsed = [];
+    for (const lot of availableLots) {
+      if (!remaining) break;
+      const take = Math.min(Number(lot.quantidade || 0), remaining);
+      if (take <= 0) continue;
+      lot.quantidade = Number(lot.quantidade || 0) - take;
+      remaining -= take;
+      lotsUsed.push({ lote: lot.lote, validade: lot.validade, quantidade: take });
+    }
+
+    const now = new Date().toISOString();
+    const consulta = {
+      id: Date.now(),
+      paciente,
+      diagnostico: String(req.body?.diagnostico || ""),
+      medicacao: item.nome,
+      medicacaoId: item.id,
+      quantidade,
+      unidade: item.unidade,
+      obs: String(req.body?.obs || ""),
+      createdAt: now
+    };
+    db.consultas.push(consulta);
+    recordMovement(db, {
+      medicamentoId: item.id,
+      nome: item.nome,
+      tipo: "saida",
+      quantidade,
+      unidade: item.unidade,
+      lotes: lotsUsed,
+      paciente,
+      prescricaoId: consulta.id,
+      observacao: consulta.diagnostico,
+      responsavel: req.body?.responsavel || "Médico"
+    });
+
+    req.writeDB(db);
+    res.status(201).json({ consulta, medicamento: summarizeMedication(item), mensagem: "Consulta registrada e medicamento dispensado do estoque." });
+  } catch (error) {
+    console.error("Erro ao registrar consulta e dispensar medicamento:", error);
+    res.status(500).json({ erro: "Não foi possível registrar a consulta e dispensar o medicamento." });
+  }
+});
+
 router.delete("/estoque/:id", (req, res) => {
   try {
     const db = req.readDB();
